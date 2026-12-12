@@ -585,6 +585,39 @@ input[type="file"].field__control { padding: var(--sp-3); }
 .error-page__code { margin: 0; font-family: var(--font-display); font-size: clamp(4rem, 3rem + 8vw, 9rem); font-weight: 700; line-height: 1; color: var(--c-blue); }
 .logo-tile__desc { margin: var(--sp-3) 0 0; font-size: var(--fs-sm); color: var(--c-muted); text-align: center; }
 
+/* Fiche partenaire : logo, nom, description et lien */
+.logo-wall--cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.logo-tile--card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-5);
+  text-align: center;
+  box-shadow: var(--shadow-1);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.logo-tile--card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.logo-tile__logo { display: grid; place-items: center; min-height: 6.5rem; }
+.logo-tile__logo img { max-height: 6.5rem; }
+.logo-tile__title { margin: 0; font-size: var(--fs-lg); color: var(--c-navy); }
+.logo-tile--card .logo-tile__desc { margin: 0; }
+.logo-tile__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: auto;
+  min-height: 44px;
+  padding: 0 var(--sp-5);
+  color: var(--c-blue);
+  font-weight: 650;
+  text-decoration: none;
+  border: 1.5px solid currentcolor;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.logo-tile__link:hover { background: var(--c-blue); color: var(--c-white); }
+
 .logo-wall + .btn-row, .posts + .btn-row, .empty-note + .btn-row { margin-top: var(--sp-6); }
 .form-wrap > .form-errors, .contact-layout .form-errors { margin-bottom: var(--sp-5); }
 

@@ -74,7 +74,7 @@ $dxFacts = [t('partners.dx.licenses_label'), t('partners.dx.years_label')];
 <?php foreach ($others as $cat => $rows): ?>
     <section class="category" aria-labelledby="cat-<?= e($cat) ?>">
       <h3 id="cat-<?= e($cat) ?>"><?= e(ui_has('partners.categories.' . $cat) ? t('partners.categories.' . $cat) : $cat) ?></h3>
-      <ul class="logo-wall">
+      <ul class="logo-wall logo-wall--cards">
 <?php foreach ($rows as $p): ?>
         <?= View::partial('partials/logo_tile', ['partner' => $p, 'withDescription' => true]) ?>
 <?php endforeach; ?>

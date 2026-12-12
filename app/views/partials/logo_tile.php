@@ -14,23 +14,35 @@ $link = (string) ($partner['url'] ?? '');
 if ($link !== '' && !preg_match('#^https?://#i', $link)) {
     $link = '';
 }
-$inner = '';
+$desc = loc($partner, 'description');
+$logoHtml = '';
 if ($showLogo) {
-    $inner = ui_is_slug($logo)
+    $logoHtml = ui_is_slug($logo)
         ? img_tag($logo, $name, '200px', ['loading' => 'lazy'])
         : '<img src="' . e(ui_upload($logo)) . '" alt="' . e($name) . '" width="200" height="88" loading="lazy" decoding="async">';
-} else {
-    $inner = '<span class="logo-tile__name">' . e($name) . '</span>';
 }
-$desc = loc($partner, 'description');
+
+if (!empty($withDescription)): ?>
+<li class="logo-tile logo-tile--card">
+<?php if ($logoHtml !== ''): ?>
+  <div class="logo-tile__logo"><?= $logoHtml ?></div>
+<?php endif; ?>
+  <h4 class="logo-tile__title"><?= e($name) ?></h4>
+<?php if ($desc !== ''): ?>
+  <p class="logo-tile__desc"><?= e($desc) ?></p>
+<?php endif; ?>
+<?php if ($link !== ''): ?>
+  <a class="logo-tile__link" href="<?= e($link) ?>" rel="noopener noreferrer" target="_blank"><?= e(t('partners.visit')) ?><?= ui_icon('arrow') ?></a>
+<?php endif; ?>
+</li>
+<?php return; endif;
+
+$inner = $showLogo ? $logoHtml : '<span class="logo-tile__name">' . e($name) . '</span>';
 ?>
 <li class="logo-tile">
 <?php if ($link !== ''): ?>
   <a href="<?= e($link) ?>" rel="noopener noreferrer" target="_blank"><?= $inner ?><span class="sr-only"><?= e(t('partners.visit')) ?></span></a>
 <?php else: ?>
   <?= $inner ?>
-<?php endif; ?>
-<?php if (!empty($withDescription) && $desc !== ''): ?>
-  <p class="logo-tile__desc"><?= e($desc) ?></p>
 <?php endif; ?>
 </li>
