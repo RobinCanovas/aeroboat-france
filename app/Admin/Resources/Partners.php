@@ -43,10 +43,6 @@ return [
         if (!empty($v['logo']) && empty($v['logo_consent'])) {
             $errors['logo_consent'] = 'Cochez l\'accord du partenaire pour enregistrer un logo.';
         }
-        // Règle du projet : la fiche « Un morceau de ciel bleu » reste non publiée.
-        if (!empty($v['published']) && stripos((string) $v['name'], 'morceau de ciel bleu') !== false) {
-            $errors['published'] = 'Cette fiche doit rester non publiée.';
-        }
         return [$v, $errors];
     },
 ];

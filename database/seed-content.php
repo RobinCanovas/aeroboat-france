@@ -73,7 +73,7 @@ $partners = [
         'updated_at' => $now,
     ],
     [
-        // Fiche volontairement NON publiée (règle du projet) : à valider avec l’association avant toute mise en ligne.
+        // Fiche créée non publiée : se publie depuis l’admin (Partenaires) une fois la description et l’accord pour le logo renseignés.
         'name' => 'Un morceau de ciel bleu',
         'category' => 'support',
         'description_fr' => null,

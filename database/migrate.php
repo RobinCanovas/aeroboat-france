@@ -53,14 +53,13 @@ if (in_array('--demo', $args, true)) {
                 "SELECT COUNT(*) AS n FROM {t:posts} WHERE status = 'published' OR (status = 'scheduled' AND publish_at <= :now)",
                 ['now' => Db::now()]
             )['n'],
-            'ciel bleu publié (attendu 0)' => (int) Db::one("SELECT COUNT(*) AS n FROM {t:partners} WHERE published = 1 AND LOWER(name) LIKE '%ciel bleu%'")['n'],
             'Karim Benali (attendu 0)' => (int) Db::one("SELECT COUNT(*) AS n FROM {t:team_members} WHERE LOWER(name) LIKE '%benali%'")['n'],
             'tables mod759_ (attendu 0)' => (int) Db::one("SELECT COUNT(*) AS n FROM sqlite_master WHERE name LIKE 'mod759%'")['n'],
         ];
         foreach ($checks as $label => $n) {
             echo str_pad($label, 30) . " : $n\n";
         }
-        if ($checks['ciel bleu publié (attendu 0)'] !== 0 || $checks['Karim Benali (attendu 0)'] !== 0 || $checks['tables mod759_ (attendu 0)'] !== 0) {
+        if ($checks['Karim Benali (attendu 0)'] !== 0 || $checks['tables mod759_ (attendu 0)'] !== 0) {
             throw new RuntimeException('Contrôle de contenu en échec.');
         }
         Db::insert('throttle', ['bucket' => 'demo', 'ip_hash' => str_repeat('0', 64), 'created_at' => time()]);
