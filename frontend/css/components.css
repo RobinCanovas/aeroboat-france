@@ -602,8 +602,9 @@ input[type="file"].field__control { padding: var(--sp-3); }
 .logo-tile__logo img { max-height: 6.5rem; }
 .logo-tile__title { margin: 0; font-size: var(--fs-lg); color: var(--c-navy); }
 .logo-tile--card .logo-tile__desc { margin: 0; }
-.logo-tile__link {
+.logo-tile--card .logo-tile__link {
   display: inline-flex;
+  width: auto;
   align-items: center;
   gap: var(--sp-2);
   margin-top: auto;
@@ -616,7 +617,8 @@ input[type="file"].field__control { padding: var(--sp-3); }
   border-radius: var(--radius-pill);
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.logo-tile__link:hover { background: var(--c-blue); color: var(--c-white); }
+.logo-tile--card .logo-tile__link svg { flex: none; width: 1.1em; height: 1.1em; }
+.logo-tile--card .logo-tile__link:hover { background: var(--c-blue); color: var(--c-white); }
 
 .logo-wall + .btn-row, .posts + .btn-row, .empty-note + .btn-row { margin-top: var(--sp-6); }
 .form-wrap > .form-errors, .contact-layout .form-errors { margin-bottom: var(--sp-5); }
