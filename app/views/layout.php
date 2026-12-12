@@ -84,9 +84,8 @@ $social = [
 
 <header class="site-header">
   <div class="container site-header__bar">
-    <a class="brand" href="<?= e(route('home')) ?>">
-      <?= img_tag('logo', '', '44px', ['class' => 'brand__logo', 'loading' => 'eager']) ?>
-      <span><?= e($siteName) ?></span>
+    <a class="brand" href="<?= e(route('home')) ?>" aria-label="<?= e($siteName) ?>">
+      <?= img_tag('logo', '', '56px', ['class' => 'brand__logo', 'loading' => 'eager']) ?>
     </a>
 
     <button class="nav-toggle" type="button" hidden data-nav-toggle aria-expanded="false" aria-controls="site-nav" data-label-open="<?= e(t('nav.menu_open')) ?>" data-label-close="<?= e(t('nav.menu_close')) ?>">
