@@ -22,7 +22,7 @@ Il est en ligne sur <https://aeroboat-france.com>. Une version de test, protég�
 | Base de données | PDO : SQLite en local, MySQL en hébergement. Migrations en SQL portable |
 | Front | CSS et JavaScript maison, assets construits avec Vite. Le site reste utilisable sans JavaScript |
 | Contenu | éditable en base, en français et en anglais |
-| Déploiement | GitHub Actions (FTPS), scripts Node pour le site de test |
+| Déploiement | GitHub Actions (SFTP), scripts Node pour le site de test |
 
 ## Prérequis
 
@@ -96,22 +96,22 @@ La mise en ligne est automatique, avec [`deploy.yml`](.github/workflows/deploy.y
 
 On travaille sur une branche `feature/<nom>`, on ouvre une pull request vers `develop`, on vérifie sur le site de test, puis on reporte `develop` sur `main`.
 
-Chaque envoi suit les mêmes étapes : vérifications (`npm run ci` et tests des scripts), construction de `dist/`, envoi FTPS des seuls fichiers modifiés, contrôle du site en ligne. Si une étape échoue, les suivantes ne sont pas lancées.
+Chaque envoi suit les mêmes étapes : vérifications (`npm run ci` et tests des scripts), construction de `dist/`, envoi en SFTP ([`upload-sftp.sh`](scripts/upload-sftp.sh)), contrôle du site en ligne. Si une étape échoue, les suivantes ne sont pas lancées.
 
 Les secrets se créent dans GitHub (Settings > Secrets and variables > Actions) et ne figurent jamais dans le dépôt :
 
 | Secret | Contenu |
 |---|---|
-| `FTP_SERVER` | hôte FTP de l'hébergeur |
-| `FTP_USERNAME` | identifiant FTP |
-| `FTP_PASSWORD` | mot de passe FTP |
+| `FTP_SERVER` | hôte SFTP de l'hébergeur |
+| `FTP_USERNAME` | identifiant SFTP |
+| `FTP_PASSWORD` | mot de passe SFTP |
 | `TEST_AUTH_USER` | identifiant demandé par le site de test |
 | `TEST_AUTH_PASSWORD` | mot de passe du site de test |
 
 Quelques garde-fous :
 
 - le `.env`, `storage/` et `public/uploads/` du serveur ne sont jamais envoyés ni supprimés ;
-- seuls les fichiers envoyés par le workflow peuvent être supprimés par lui ;
+- le workflow ne supprime aucun fichier sur le serveur (un fichier retiré du dépôt s'efface à la main) ;
 - la release échoue si elle contient un secret ou un fichier de configuration sensible.
 
 Chaque environnement a son propre `.env` sur le serveur. Le site de test doit avoir son propre `DB_PREFIX` pour ne pas modifier les données du site officiel, puis être initialisé une fois par `/test/admin/setup`.

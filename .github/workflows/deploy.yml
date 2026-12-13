@@ -33,7 +33,7 @@ jobs:
       url: ${{ github.ref_name == 'main' && 'https://aeroboat-france.com' || 'https://aeroboat-france.com/test' }}
     env:
       SITE_URL: ${{ github.ref_name == 'main' && 'https://aeroboat-france.com' || 'https://aeroboat-france.com/test' }}
-      REMOTE_DIR: ${{ github.ref_name == 'main' && '/www/' || '/www/test/' }}
+      REMOTE_DIR: ${{ github.ref_name == 'main' && 'www' || 'www/test' }}
       TEST_AUTH_USER: ${{ secrets.TEST_AUTH_USER }}
       TEST_AUTH_PASSWORD: ${{ secrets.TEST_AUTH_PASSWORD }}
     steps:
@@ -78,23 +78,14 @@ jobs:
           TEST_HTPASSWD_PATH: /home/${{ secrets.FTP_USERNAME }}/www/test/.htpasswd
         run: node scripts/protect-test.mjs
 
-      - name: Envoi FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          security: strict
-          local-dir: dist/
-          server-dir: ${{ env.REMOTE_DIR }}
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            storage/**
-            public/uploads/**
-            .env
+      - name: Envoi SFTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          # Clé publique du serveur : l'envoi est refusé si un autre serveur répond.
+          SFTP_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDzgDZB8iYU8CvRn8DkDn4GGZoYN6Kw+Go7O16vL2aeF
+        run: bash scripts/upload-sftp.sh
 
       - name: Vérification du site en ligne
         run: |
