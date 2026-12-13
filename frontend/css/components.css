@@ -66,8 +66,11 @@
 .split__media { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-2); }
 .split__media img { width: 100%; height: auto; }
 @media (min-width: 48em) {
-  .split { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
   .split--reverse .split__media { order: -1; }
+}
+@media (min-width: 80em) {
+  .split { gap: var(--sp-8); align-items: center; }
 }
 
 /* ---------- Chiffres clés ---------- */
@@ -434,8 +437,9 @@ body.lightbox-open { overflow: hidden; }
 /* ---------- Page partenaires ---------- */
 .feature {
   display: grid;
-  gap: var(--sp-6);
-  padding: var(--sp-6);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  padding: var(--sp-5);
   background: var(--c-white);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-lg);
@@ -451,17 +455,28 @@ body.lightbox-open { overflow: hidden; }
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
 }
-.feature__logo img { width: auto; max-width: 14rem; max-height: 8rem; object-fit: contain; }
-.feature__facts { margin: var(--sp-5) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-3); }
+.feature__logo img { width: auto; max-width: min(14rem, 100%); max-height: 8rem; object-fit: contain; }
+.feature__facts { margin: var(--sp-5) 0 var(--sp-4); padding: 0; list-style: none; display: grid; gap: var(--sp-3); }
 .feature__facts li { padding: var(--sp-3) var(--sp-4); background: var(--c-surface); border-radius: var(--radius-sm); font-size: var(--fs-sm); }
 .feature__facts strong { display: block; font-family: var(--font-display); font-size: var(--fs-lg); color: var(--c-navy); }
 .feature .badge-light { display: inline-block; margin-bottom: var(--sp-3); padding: var(--sp-1) var(--sp-3); background: var(--c-surface-2); border-radius: var(--radius-pill); color: var(--c-navy); font-size: var(--fs-xs); font-weight: 700; }
 @media (min-width: 48em) {
-  .feature { grid-template-columns: 16rem 1fr; align-items: center; padding: var(--sp-7); }
+  .feature { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--sp-6); align-items: center; padding: var(--sp-6); }
   .feature__facts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 80em) {
+  .feature { grid-template-columns: 16rem minmax(0, 1fr); padding: var(--sp-7); }
 }
 .category { margin-top: var(--sp-8); }
 .category h3 { margin-bottom: var(--sp-5); }
+
+/* ---------- Téléphone : blocs resserrés ---------- */
+@media (max-width: 47.99em) {
+  .section { padding-block: var(--sp-7); }
+  .section__head { margin-bottom: var(--sp-6); }
+  .card { padding: var(--sp-5); }
+  .category { margin-top: var(--sp-7); }
+}
 
 /* ---------- CTA ---------- */
 .cta {

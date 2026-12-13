@@ -71,8 +71,8 @@ body.admin {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--gutter);
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--gutter);
   background: var(--c-navy);
   color: var(--c-white);
 }
@@ -82,6 +82,9 @@ body.admin {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-family: var(--font-display);
   font-weight: 700;
   text-decoration: none;
@@ -91,6 +94,21 @@ body.admin {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.who > a {
+  min-width: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 2.75rem;
+}
+
+.who .btn {
+  white-space: nowrap;
 }
 
 .inline-form {
@@ -138,7 +156,9 @@ body.admin {
 }
 
 .admin-main {
+  min-width: 0;
   max-width: 64rem;
+  overflow-wrap: break-word;
   padding: var(--sp-5) var(--gutter) var(--sp-7);
 }
 
@@ -241,6 +261,11 @@ input[type='checkbox'] {
 
 textarea {
   resize: vertical;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  min-height: 2.75rem;
 }
 
 .has-error input,
@@ -447,6 +472,7 @@ table.data thead {
 table.data tr {
   display: block;
   margin-bottom: var(--sp-3);
+  padding: var(--sp-2) 0;
   border: 1px solid var(--c-border);
   border-radius: var(--radius-sm);
 }
@@ -454,7 +480,7 @@ table.data tr {
 table.data td,
 table.data tbody th {
   display: block;
-  padding: var(--sp-2) var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
   text-align: left;
 }
 
@@ -463,8 +489,14 @@ table.data td[data-label]::before {
   font-weight: 600;
 }
 
+.row-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
 .row-actions a + a {
-  margin-left: var(--sp-3);
+  margin-left: var(--sp-4);
 }
 
 .tabs ul {
@@ -477,7 +509,9 @@ table.data td[data-label]::before {
 }
 
 .tabs a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: var(--sp-1) var(--sp-3);
   border: 1px solid var(--c-border);
   border-radius: var(--radius-pill);
@@ -643,8 +677,39 @@ table.data td[data-label]::before {
   stroke-width: 2;
 }
 
+/* Téléphone : menu sur une rangée défilante, pour que le contenu reste visible dès l'ouverture. */
+@media (max-width: 47.99em) {
+  .admin-nav ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background:
+      linear-gradient(to right, var(--c-white) 40%, transparent) left / 3rem 100% no-repeat local,
+      linear-gradient(to left, var(--c-white) 40%, transparent) right / 3rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgb(10 31 68 / 22%), transparent) left / 1rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgb(10 31 68 / 22%), transparent) right / 1rem 100% no-repeat scroll,
+      var(--c-white);
+  }
+
+  .admin-nav a {
+    white-space: nowrap;
+  }
+
+  .admin :focus-visible {
+    scroll-margin-inline: var(--sp-4);
+  }
+
+  .btn-small {
+    min-height: 2.75rem;
+  }
+}
+
 /* ≥ 768 px */
 @media (min-width: 48em) {
+  .table-wrap {
+    overflow-x: auto;
+  }
+
   .form-grid {
     grid-template-columns: repeat(2, 1fr);
   }

@@ -41,6 +41,18 @@ $navItems = [
 ];
 $activeKey = $page === 'news_show' ? 'news' : $page;
 
+// Sélecteur de langue rendu à deux endroits (barre sur petit écran, navigation sur grand écran) :
+// le CSS n'en affiche qu'un, l'ordre de tabulation suit donc toujours l'ordre visuel.
+$langSwitch = static function (string $modifier) use ($lang, $alternates): string {
+    $html = '<div class="lang-switch lang-switch--' . $modifier . '" role="group" aria-label="' . e(t('nav.language_label')) . '">';
+    foreach (['fr', 'en'] as $code) {
+        $href = (string) ($alternates[$code] ?? route('home', [], $code));
+        $html .= '<a class="lang-switch__link" href="' . e($href) . '" hreflang="' . $code . '" lang="' . $code . '" aria-label="' . e(t('nav.lang_' . $code)) . '"'
+            . ($lang === $code ? ' aria-current="true"' : '') . '>' . strtoupper($code) . '</a>';
+    }
+    return $html . '</div>';
+};
+
 $social = [
     ['instagram', 'footer.social.instagram', 'https://www.instagram.com/aeroboat_france/'],
     ['linkedin', 'footer.social.linkedin', 'https://www.linkedin.com/company/aeroboat-france/'],
@@ -88,6 +100,8 @@ $social = [
       <?= img_tag('logo', '', '56px', ['class' => 'brand__logo', 'loading' => 'eager']) ?>
     </a>
 
+    <?= $langSwitch('bar') ?>
+
     <button class="nav-toggle" type="button" hidden data-nav-toggle aria-expanded="false" aria-controls="site-nav" data-label-open="<?= e(t('nav.menu_open')) ?>" data-label-close="<?= e(t('nav.menu_close')) ?>">
       <span class="nav-toggle__bars" aria-hidden="true"></span>
       <span data-nav-label><?= e(t('nav.menu_open')) ?></span>
@@ -99,12 +113,7 @@ $social = [
         <li><a class="site-nav__link<?= $isCta ? ' site-nav__link--cta' : '' ?>" href="<?= e(route($key)) ?>"<?= $activeKey === $key ? ' aria-current="page"' : '' ?>><?= e(t($labelKey)) ?></a></li>
 <?php endforeach; ?>
       </ul>
-      <div class="lang-switch" role="group" aria-label="<?= e(t('nav.language_label')) ?>">
-<?php foreach (['fr', 'en'] as $code): ?>
-<?php $href = (string) ($alternates[$code] ?? route('home', [], $code)); ?>
-        <a class="lang-switch__link" href="<?= e($href) ?>" hreflang="<?= $code ?>" lang="<?= $code ?>" aria-label="<?= e(t('nav.lang_' . $code)) ?>"<?= $lang === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a>
-<?php endforeach; ?>
-      </div>
+      <?= $langSwitch('nav') ?>
     </nav>
   </div>
 </header>

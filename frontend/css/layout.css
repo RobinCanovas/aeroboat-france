@@ -26,9 +26,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-2) var(--sp-4);
+  align-content: center;
+  gap: var(--sp-2) var(--sp-3);
   min-height: var(--header-h);
-  padding-block: var(--sp-3);
+  padding-block: var(--sp-2);
 }
 
 .brand {
@@ -45,10 +46,9 @@
   text-decoration: none;
 }
 .brand:hover { color: var(--c-navy); }
-.brand { min-height: 56px; }
 .brand img {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   box-shadow: 0 0 0 3px var(--c-white), 0 4px 14px rgb(10 31 68 / 22%);
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -99,19 +99,16 @@
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::before { transform: translateY(6px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::after { transform: translateY(-6px) rotate(-45deg); }
 
-.site-nav {
-  flex-basis: 100%;
-  padding-bottom: var(--sp-2);
-}
+.site-nav { flex-basis: 100%; }
 .js .site-nav { display: none; }
 .js .site-nav.is-open { display: block; }
 
 .site-nav__list {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-1) var(--sp-2);
+  flex-direction: column;
+  gap: var(--sp-1);
   margin: 0;
-  padding: 0;
+  padding: var(--sp-2) 0 var(--sp-4);
   list-style: none;
 }
 .site-nav__link {
@@ -139,7 +136,6 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-top: var(--sp-2);
   padding: 2px;
   background: var(--c-surface);
   border: 1px solid var(--c-border);
@@ -165,17 +161,48 @@
   background: var(--c-navy);
   color: var(--c-white);
 }
+.lang-switch--nav { display: none; }
 
-@media (min-width: 80em) {
-  .nav-toggle { display: none; }
-  .js .site-nav, .site-nav {
-    display: flex;
-    flex-basis: auto;
-    align-items: center;
-    gap: var(--sp-4);
-    padding-bottom: 0;
+/* Téléphone : menu en panneau vertical, défilable quand l'écran est peu haut (paysage). */
+@media (max-width: 47.99em) {
+  .site-nav__link { display: flex; }
+  .site-nav__link--cta { justify-content: center; margin-top: var(--sp-2); }
+  .js .site-nav {
+    max-height: calc(100vh - var(--header-h) - var(--sp-4));
+    max-height: calc(100dvh - var(--header-h) - var(--sp-4));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .lang-switch { margin-top: 0; }
+  /* Sans JavaScript le menu reste déplié : l'en-tête ne doit pas rester collé par-dessus la page. */
+  :root:not(.js) .site-header { position: static; }
+}
+
+/* Tablette et petit portable : tous les liens restent visibles sur une deuxième ligne. */
+@media (min-width: 48em) {
+  .nav-toggle { display: none; }
+  .js .site-nav { display: block; }
+  .brand { margin-right: auto; }
+  .site-nav__list { flex-direction: row; flex-wrap: wrap; justify-content: space-between; padding: 0; }
+  .site-nav__link { padding: 0 var(--sp-3); font-size: var(--fs-sm); }
+}
+@media (min-width: 48em) and (max-width: 79.99em) {
+  :root { --header-h: 7.25rem; }
+}
+
+/* Grand écran : une seule ligne. */
+@media (min-width: 80em) {
+  .site-header__bar { padding-block: var(--sp-3); }
+  .brand img { width: 56px; height: 56px; }
+  .site-nav,
+  .js .site-nav { display: flex; flex-basis: auto; align-items: center; gap: var(--sp-4); }
+  .site-nav__link { padding: 0 var(--sp-4); font-size: var(--fs-base); }
+  .lang-switch--bar { display: none; }
+  .lang-switch--nav { display: inline-flex; }
+}
+
+/* Écran très bas (téléphone en paysage) : l'en-tête défile avec la page. */
+@media (min-width: 48em) and (max-height: 30em) {
+  .site-header { position: static; }
 }
 
 /* ---------- Pied de page ---------- */
@@ -190,9 +217,12 @@
 
 .footer-grid {
   display: grid;
-  gap: var(--sp-7);
-  padding-block: var(--sp-8) var(--sp-7);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-4);
+  padding-block: var(--sp-7) var(--sp-6);
 }
+/* Téléphone : navigation et informations légales côte à côte, les autres blocs sur toute la largeur. */
+.footer-col:first-child, .footer-col:last-child { grid-column: 1 / -1; }
 .footer-col h2 {
   margin-bottom: var(--sp-4);
   color: var(--c-sky);
@@ -245,7 +275,8 @@
 .footer-bottom p { margin: 0; }
 
 @media (min-width: 48em) {
-  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { gap: var(--sp-7); padding-block: var(--sp-8) var(--sp-7); }
+  .footer-col:first-child, .footer-col:last-child { grid-column: auto; }
 }
 @media (min-width: 80em) {
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: var(--sp-8); }

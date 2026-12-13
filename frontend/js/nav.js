@@ -7,7 +7,7 @@ export function initNav() {
   const label = btn.querySelector('[data-nav-label]');
   const labelOpen = btn.dataset.labelOpen || '';
   const labelClose = btn.dataset.labelClose || '';
-  const wide = window.matchMedia('(min-width: 80em)');
+  const wide = window.matchMedia('(min-width: 48em)');
 
   const set = (open, returnFocus = false) => {
     nav.classList.toggle('is-open', open);

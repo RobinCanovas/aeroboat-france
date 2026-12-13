@@ -64,6 +64,10 @@
 .page-hero__back:hover { color: var(--c-sky); }
 .page-hero :focus-visible { box-shadow: 0 0 0 3px var(--c-navy), 0 0 0 6px var(--c-white); }
 .page-hero--simple { padding-block: var(--sp-7) var(--sp-6); }
+@media (max-width: 47.99em) {
+  .page-hero { padding-block: var(--sp-7) var(--sp-6); }
+  .band-dark { padding-block: var(--sp-7); }
+}
 
 /* ---------- Page projet ---------- */
 .version-list { display: grid; gap: var(--sp-3); margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
