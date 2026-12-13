@@ -66,8 +66,11 @@
 .split__media { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-2); }
 .split__media img { width: 100%; height: auto; }
 @media (min-width: 48em) {
-  .split { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
   .split--reverse .split__media { order: -1; }
+}
+@media (min-width: 80em) {
+  .split { gap: var(--sp-8); align-items: center; }
 }
 
 /* ---------- Chiffres clés ---------- */
@@ -466,6 +469,14 @@ body.lightbox-open { overflow: hidden; }
 }
 .category { margin-top: var(--sp-8); }
 .category h3 { margin-bottom: var(--sp-5); }
+
+/* ---------- Téléphone : blocs resserrés ---------- */
+@media (max-width: 47.99em) {
+  .section { padding-block: var(--sp-7); }
+  .section__head { margin-bottom: var(--sp-6); }
+  .card { padding: var(--sp-5); }
+  .category { margin-top: var(--sp-7); }
+}
 
 /* ---------- CTA ---------- */
 .cta {

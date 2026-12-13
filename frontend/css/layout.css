@@ -217,9 +217,12 @@
 
 .footer-grid {
   display: grid;
-  gap: var(--sp-7);
-  padding-block: var(--sp-8) var(--sp-7);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-4);
+  padding-block: var(--sp-7) var(--sp-6);
 }
+/* Téléphone : navigation et informations légales côte à côte, les autres blocs sur toute la largeur. */
+.footer-col:first-child, .footer-col:last-child { grid-column: 1 / -1; }
 .footer-col h2 {
   margin-bottom: var(--sp-4);
   color: var(--c-sky);
@@ -272,7 +275,8 @@
 .footer-bottom p { margin: 0; }
 
 @media (min-width: 48em) {
-  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { gap: var(--sp-7); padding-block: var(--sp-8) var(--sp-7); }
+  .footer-col:first-child, .footer-col:last-child { grid-column: auto; }
 }
 @media (min-width: 80em) {
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: var(--sp-8); }
