@@ -173,6 +173,15 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* Menu ouvert : en-tête opaque (la page ne transparaît plus) et reste de la page assombri. */
+  .site-header:has(.nav-toggle[aria-expanded="true"]) {
+    background: var(--c-white);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 0 0 100vmax rgb(10 31 68 / 45%);
+    clip-path: inset(0 0 -100vmax 0);
+  }
+  .site-nav__list { border-top: 1px solid var(--c-border); }
   /* Sans JavaScript le menu reste déplié : l'en-tête ne doit pas rester collé par-dessus la page. */
   :root:not(.js) .site-header { position: static; }
 }
