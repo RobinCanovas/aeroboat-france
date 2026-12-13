@@ -16,6 +16,14 @@ document.addEventListener('submit', (event) => {
   }
 });
 
+// Menu défilant sur téléphone : amène la rubrique courante dans la partie visible.
+const current = document.querySelector('.admin-nav [aria-current="page"]');
+const strip = current?.closest('ul');
+if (current && strip && strip.scrollWidth > strip.clientWidth) {
+  const offset = current.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+  strip.scrollLeft += offset - (strip.clientWidth - current.offsetWidth) / 2;
+}
+
 // Le lien « Aller au contenu » déplace réellement le focus vers <main>.
 document.querySelector('.skip-link')?.addEventListener('click', () => {
   document.getElementById('contenu')?.focus();
