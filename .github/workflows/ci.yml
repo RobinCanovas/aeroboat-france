@@ -1,9 +1,11 @@
 name: CI
 
+# Sur main et develop, ce workflow est appelé par deploy.yml avant tout envoi.
 on:
   push:
-    branches: [main, develop]
+    branches: ['feature/**']
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -26,10 +28,10 @@ jobs:
           extensions: pdo, pdo_sqlite, mbstring, gd, fileinfo
           coverage: none
 
-      - name: Node 20
+      - name: Node 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci

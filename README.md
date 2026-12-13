@@ -2,7 +2,7 @@
 
 Nouveau site de l'association **Aéroboat France**, une association étudiante toulousaine qui conçoit, construit et teste des maquettes d'aéronefs à effet de sol (les « aéroboats »). Le site présente le projet, l'équipe, les partenaires et les actualités, permet de contacter l'association ou de candidater, et inclut un petit calculateur d'effet de sol.
 
-Il remplace à terme le site WordPress actuel. Pendant la phase de test, il est hébergé dans un sous-dossier séparé et n'est pas indexé par les moteurs de recherche.
+Il est en ligne sur <https://aeroboat-france.com>. Une version de test, protégée par mot de passe et non indexée, est publiée sur <https://aeroboat-france.com/test>.
 
 ## Ce que fait le site
 
@@ -22,11 +22,11 @@ Il remplace à terme le site WordPress actuel. Pendant la phase de test, il est 
 | Base de données | PDO : SQLite en local, MySQL en hébergement. Migrations en SQL portable |
 | Front | CSS et JavaScript maison, assets construits avec Vite. Le site reste utilisable sans JavaScript |
 | Contenu | éditable en base, en français et en anglais |
-| Déploiement | scripts Node (FTPS) ou GitHub Actions |
+| Déploiement | GitHub Actions (FTPS), scripts Node pour le site de test |
 
 ## Prérequis
 
-- Node.js 20 ou plus
+- Node.js 22 ou plus
 - PHP 8.2 (une version plus récente fonctionne en local, avec un avertissement), avec les extensions `pdo_sqlite`, `pdo_mysql`, `mbstring`, `gd` et `fileinfo`
 - Git
 
@@ -87,7 +87,38 @@ Une valeur contenant des espaces, `#`, `"` ou `\` s'écrit entre guillemets doub
 
 ## Mise en ligne
 
-Le site de test est envoyé en FTPS dans un sous-dossier dédié. Les identifiants d'accès ne sont jamais dans le dépôt : ils se placent dans un fichier `.env.deploy` à la racine, ignoré par git.
+La mise en ligne est automatique, avec [`deploy.yml`](.github/workflows/deploy.yml) :
+
+| Branche | Destination | Rôle |
+|---|---|---|
+| `main` | <https://aeroboat-france.com> (`/www/`) | version officielle, toujours stable |
+| `develop` | <https://aeroboat-france.com/test> (`/www/test/`) | version de test, protégée par mot de passe |
+
+On travaille sur une branche `feature/<nom>`, on ouvre une pull request vers `develop`, on vérifie sur le site de test, puis on reporte `develop` sur `main`.
+
+Chaque envoi suit les mêmes étapes : vérifications (`npm run ci` et tests des scripts), construction de `dist/`, envoi FTPS des seuls fichiers modifiés, contrôle du site en ligne. Si une étape échoue, les suivantes ne sont pas lancées.
+
+Les secrets se créent dans GitHub (Settings > Secrets and variables > Actions) et ne figurent jamais dans le dépôt :
+
+| Secret | Contenu |
+|---|---|
+| `FTP_SERVER` | hôte FTP de l'hébergeur |
+| `FTP_USERNAME` | identifiant FTP |
+| `FTP_PASSWORD` | mot de passe FTP |
+| `TEST_AUTH_USER` | identifiant demandé par le site de test |
+| `TEST_AUTH_PASSWORD` | mot de passe du site de test |
+
+Quelques garde-fous :
+
+- le `.env`, `storage/` et `public/uploads/` du serveur ne sont jamais envoyés ni supprimés ;
+- seuls les fichiers envoyés par le workflow peuvent être supprimés par lui ;
+- la release échoue si elle contient un secret ou un fichier de configuration sensible.
+
+Chaque environnement a son propre `.env` sur le serveur. Le site de test doit avoir son propre `DB_PREFIX` pour ne pas modifier les données du site officiel, puis être initialisé une fois par `/test/admin/setup`.
+
+### Envoi manuel du site de test
+
+Les scripts locaux ne visent que `/www/test`. Les identifiants se placent dans un fichier `.env.deploy` à la racine, ignoré par git.
 
 ```ini
 FTP_HOST=<hôte FTP de l'hébergeur>
@@ -101,17 +132,10 @@ FTP_REMOTE_DIR=/www/test
 npm run release                   # construit dist/
 npm run deploy:test -- --dry-run  # simulation
 npm run deploy:test               # envoi réel
-npm run push-env                  # envoie le .env du site de test (au premier envoi, puis à chaque changement)
+npm run push-env                  # envoie le .env du site de test
 ```
 
-Quelques garde-fous :
-
-- seuls les fichiers modifiés sont renvoyés, et une interruption se reprend en relançant la commande ;
-- le script ne supprime que ce qu'il a lui-même envoyé, et jamais `storage/`, `public/uploads/` ni `.env` ;
-- la racine du site de production est protégée : le script refuse d'y écrire ;
-- la release échoue si elle contient un secret ou un fichier de configuration sensible.
-
-Le workflow GitHub Actions `deploy-test.yml` fait la même chose à chaque push sur `develop`, avec des secrets du dépôt (`FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`). Le guide pas à pas avec FileZilla est dans [`docs/FILEZILLA.md`](docs/FILEZILLA.md).
+Un envoi manuel ne remet pas la protection par mot de passe : relancer ensuite le workflow sur `develop`. Le guide avec FileZilla est dans [`docs/FILEZILLA.md`](docs/FILEZILLA.md).
 
 ## Étendre le site
 

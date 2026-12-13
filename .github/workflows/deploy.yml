@@ -1,0 +1,114 @@
+name: Déploiement
+
+# main    → https://aeroboat-france.com        (/www/)       : version officielle
+# develop → https://aeroboat-france.com/test   (/www/test/)  : version de test, protégée par mot de passe
+#
+# Secrets du dépôt (Settings > Secrets and variables > Actions) :
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD        pour les deux environnements
+#   TEST_AUTH_USER, TEST_AUTH_PASSWORD            accès au site de test
+# Le serveur garde ses propres .env, storage/ et public/uploads/ : jamais envoyés ni supprimés.
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verification:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verification
+    if: github.ref_name == 'main' || github.ref_name == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'test' }}
+      url: ${{ github.ref_name == 'main' && 'https://aeroboat-france.com' || 'https://aeroboat-france.com/test' }}
+    env:
+      SITE_URL: ${{ github.ref_name == 'main' && 'https://aeroboat-france.com' || 'https://aeroboat-france.com/test' }}
+      REMOTE_DIR: ${{ github.ref_name == 'main' && '/www/' || '/www/test/' }}
+      TEST_AUTH_USER: ${{ secrets.TEST_AUTH_USER }}
+      TEST_AUTH_PASSWORD: ${{ secrets.TEST_AUTH_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Contrôle des secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          required="FTP_SERVER FTP_USERNAME FTP_PASSWORD"
+          if [ "$GITHUB_REF_NAME" = "develop" ]; then required="$required TEST_AUTH_USER TEST_AUTH_PASSWORD"; fi
+          missing=""
+          for name in $required; do [ -n "${!name}" ] || missing="$missing $name"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets du dépôt manquants :$missing (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      - name: PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo, pdo_sqlite, mbstring, gd, fileinfo
+          coverage: none
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build de la release (dist/)
+        run: npm run release
+
+      - name: Protection par mot de passe du site de test
+        if: github.ref_name == 'develop'
+        env:
+          TEST_HTPASSWD_PATH: /home/${{ secrets.FTP_USERNAME }}/www/test/.htpasswd
+        run: node scripts/protect-test.mjs
+
+      - name: Envoi FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: strict
+          local-dir: dist/
+          server-dir: ${{ env.REMOTE_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            storage/**
+            public/uploads/**
+            .env
+
+      - name: Vérification du site en ligne
+        run: |
+          status() { curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$@"; }
+          expect() {
+            local wanted="$1" url="$2"; shift 2
+            local got; got=$(status "$@" "$url")
+            echo "$url : $got (attendu $wanted)"
+            [ "$got" = "$wanted" ]
+          }
+          auth=()
+          if [ "$GITHUB_REF_NAME" = "develop" ]; then
+            expect 401 "$SITE_URL/fr/"
+            auth=(-u "$TEST_AUTH_USER:$TEST_AUTH_PASSWORD")
+          fi
+          expect 200 "$SITE_URL/fr/" "${auth[@]}"
+          expect 403 "$SITE_URL/.env" "${auth[@]}"
