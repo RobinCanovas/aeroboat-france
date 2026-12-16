@@ -18,7 +18,7 @@ export function loadDeployConfig({ root = ROOT, envName, allowOther = false, all
   const file = path.join(root, '.env.deploy');
   if (!fs.existsSync(file)) {
     throw new Error(
-      '.env.deploy introuvable à la racine du projet. Créez-le (voir README « Fichiers que vous créez vous-même »), il est ignoré par git.',
+      '.env.deploy introuvable à la racine du projet. Créez-le (voir docs/EXPLOITATION.md, « Envoi manuel du site de test »), il est ignoré par git.',
     );
   }
   const e = readEnvFile(file);

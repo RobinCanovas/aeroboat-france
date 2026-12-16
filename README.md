@@ -1,18 +1,26 @@
-# Aéroboat France v2
+# Aéroboat France
 
-Nouveau site de l'association **Aéroboat France**, une association étudiante toulousaine qui conçoit, construit et teste des maquettes d'aéronefs à effet de sol (les « aéroboats »). Le site présente le projet, l'équipe, les partenaires et les actualités, permet de contacter l'association ou de candidater, et inclut un petit calculateur d'effet de sol.
+Site de l'association **Aéroboat France**, une association étudiante toulousaine qui conçoit, construit et teste des maquettes d'aéronefs à effet de sol (les « aéroboats »). Le site présente le projet, l'équipe, les partenaires et les actualités, reçoit les messages et les candidatures, et inclut un calculateur d'effet de sol.
 
-Il est en ligne sur <https://aeroboat-france.com>. Une version de test, protégée par mot de passe et non indexée, est publiée sur <https://aeroboat-france.com/test>.
+**En ligne :** <https://aeroboat-france.com>
 
-## Ce que fait le site
+![Page d'accueil du site](docs/img/accueil.webp)
 
-- **Pages publiques** : accueil, projet, équipe, partenaires, actualités, rejoindre l'association, contact.
-- **Deux langues** : français (langue de référence) et anglais, avec des adresses localisées (`/fr/projet`, `/en/project`).
-- **Respect de la vie privée** : aucun cookie côté visiteur, aucun traceur, aucun service externe, polices hébergées sur le site. Les formulaires sont protégés sans cookie (jeton signé, champ piège, délai minimum).
-- **Accessibilité** : navigation au clavier, contrastes AA, respect de `prefers-reduced-motion`, mise en page pensée d'abord pour mobile.
-- **Espace membres** (`/admin`) : mini-CMS pour gérer l'équipe, les partenaires et les actualités, lire les messages et les candidatures, et purger les données personnelles. Les accès sont répartis entre administrateurs (bureau) et rédacteurs.
-- **Module Calculateur** : estimation des effets de sol, pensé comme le premier d'une série de modules ajoutables à l'espace membres.
-- **Pages légales** : mentions légales, confidentialité, cookies, exercice des droits.
+## En bref
+
+- **Mon rôle** : seul développeur et responsable du projet, de la conception à la mise en production.
+- **Le besoin** : un site bilingue que le bureau de l'association peut mettre à jour lui-même, et qui respecte la vie privée des visiteurs.
+- **La réponse** : PHP 8.2 sans framework, un mini-CMS avec deux niveaux d'accès, des tests automatisés et un déploiement continu vers un site de test puis la production.
+
+## Points techniques
+
+- **Sans framework ni Composer** : routeur, authentification, protection CSRF, validation et téléversements écrits à la main, couverts par des tests.
+- **Bilingue FR/EN** avec des adresses localisées (`/fr/projet`, `/en/project`) et un test qui vérifie que les deux langues ont les mêmes clés.
+- **Vie privée** : aucun cookie côté visiteur, aucun traceur, aucun service externe. Les formulaires sont protégés sans cookie (jeton signé, champ piège, délai minimum).
+- **Accessibilité** : navigation au clavier, contrastes AA, `prefers-reduced-motion`, mise en page pensée d'abord pour mobile. Le site reste utilisable sans JavaScript.
+- **Espace membres** (`/admin`) : gestion de l'équipe, des partenaires et des actualités, lecture des messages et candidatures, purge des données personnelles. Rôles administrateur et rédacteur.
+- **Modules** : le calculateur d'effet de sol est le premier d'une série de modules que le menu de l'espace membres détecte automatiquement.
+- **CI/CD** : GitHub Actions lance les tests à chaque pull request, puis déploie en SFTP `develop` vers le site de test (protégé par mot de passe) et `main` vers la production. La release échoue si elle contient un secret.
 
 ## Technique
 
@@ -69,73 +77,10 @@ frontend/       CSS, JavaScript, polices et images sources
 public/         point d'entrée web et dossier des téléversements
 scripts/        développement, build, déploiement
 tests/          tests PHP
-docs/           contrats techniques, rapport de contenu, guide de mise en ligne
+docs/           exploitation, contrats techniques, rapport de contenu, guide FileZilla
 ```
 
-Les choix techniques détaillés (routes, schéma SQL, API du noyau, clés de langue, jetons CSS) sont dans [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
-
-## Configuration
-
-Le modèle est [`.env.example`](.env.example). Les fichiers `.env*` ne sont jamais versionnés. Les réglages principaux :
-
-- `APP_ENV`, `APP_DEBUG`, `APP_URL` (son chemin sert de préfixe si le site est dans un sous-dossier), `APP_KEY`, `SETUP_TOKEN`, `SITE_NOINDEX`
-- `DB_*` pour la base de données
-- `MAIL_*` pour les notifications
-- `ORG_*` pour l'identité de l'association affichée dans les mentions légales (les champs vides sont masqués)
-
-Une valeur contenant des espaces, `#`, `"` ou `\` s'écrit entre guillemets doubles.
-
-## Mise en ligne
-
-La mise en ligne est automatique, avec [`deploy.yml`](.github/workflows/deploy.yml) :
-
-| Branche | Destination | Rôle |
-|---|---|---|
-| `main` | <https://aeroboat-france.com> (`/www/`) | version officielle, toujours stable |
-| `develop` | <https://aeroboat-france.com/test> (`/www/test/`) | version de test, protégée par mot de passe |
-
-On travaille sur une branche `feature/<nom>`, on ouvre une pull request vers `develop`, on vérifie sur le site de test, puis on reporte `develop` sur `main`.
-
-Chaque envoi suit les mêmes étapes : vérifications (`npm run ci` et tests des scripts), construction de `dist/`, envoi en SFTP ([`upload-sftp.sh`](scripts/upload-sftp.sh)), contrôle du site en ligne. Si une étape échoue, les suivantes ne sont pas lancées.
-
-Les secrets se créent dans GitHub (Settings > Secrets and variables > Actions) et ne figurent jamais dans le dépôt :
-
-| Secret | Contenu |
-|---|---|
-| `FTP_SERVER` | hôte SFTP de l'hébergeur |
-| `FTP_USERNAME` | identifiant SFTP |
-| `FTP_PASSWORD` | mot de passe SFTP |
-| `TEST_AUTH_USER` | identifiant demandé par le site de test |
-| `TEST_AUTH_PASSWORD` | mot de passe du site de test |
-
-Quelques garde-fous :
-
-- le `.env`, `storage/` et `public/uploads/` du serveur ne sont jamais envoyés ni supprimés ;
-- le workflow ne supprime aucun fichier sur le serveur (un fichier retiré du dépôt s'efface à la main) ;
-- la release échoue si elle contient un secret ou un fichier de configuration sensible.
-
-Chaque environnement a son propre `.env` sur le serveur. Le site de test doit avoir son propre `DB_PREFIX` pour ne pas modifier les données du site officiel, puis être initialisé une fois par `/test/admin/setup`.
-
-### Envoi manuel du site de test
-
-Les scripts locaux ne visent que `/www/test`. Les identifiants se placent dans un fichier `.env.deploy` à la racine, ignoré par git.
-
-```ini
-FTP_HOST=<hôte FTP de l'hébergeur>
-FTP_USER=<identifiant>
-FTP_PASSWORD=<mot de passe>
-FTP_SECURE=true
-FTP_REMOTE_DIR=/www/test
-```
-
-```bash
-npm run release                   # construit dist/
-npm run deploy:test -- --dry-run  # simulation
-npm run deploy:test               # envoi réel
-npm run push-env                  # envoie le .env du site de test
-```
-
-Un envoi manuel ne remet pas la protection par mot de passe : relancer ensuite le workflow sur `develop`. Le guide avec FileZilla est dans [`docs/FILEZILLA.md`](docs/FILEZILLA.md).
+La configuration, la mise en ligne et le dépannage sont dans [`docs/EXPLOITATION.md`](docs/EXPLOITATION.md). Les choix techniques détaillés (routes, schéma SQL, API du noyau, clés de langue, jetons CSS) sont dans [`docs/CONTRACTS.md`](docs/CONTRACTS.md).
 
 ## Étendre le site
 
@@ -147,11 +92,3 @@ Un envoi manuel ne remet pas la protection par mot de passe : relancer ensuite l
 
 Les candidatures et les messages sont stockés en base, les CV dans `storage/cv/` (hors du web). Pour une demande d'effacement, supprimer l'entrée depuis l'admin, supprimer le CV correspondant, puis vérifier le journal. Les adresses IP ne sont jamais conservées en clair. La durée de conservation des candidatures traitées reste à fixer par le bureau.
 
-## Dépannage
-
-- **Certificat FTPS refusé** : vérifier `FTP_HOST`. En dernier recours et pour un envoi ponctuel, `FTP_INSECURE_TLS=true` désactive la vérification du certificat (à retirer ensuite).
-- **`530 Login incorrect`** : identifiant ou mot de passe FTP erroné.
-- **Délai dépassé lors de l'envoi** : le mode passif peut être bloqué par un pare-feu ou un VPN.
-- **404 sur toutes les pages** : un `.htaccess` d'un site parent peut interférer. Le `.htaccess` du dépôt gère lui-même la réécriture d'adresses.
-- **Les mails n'arrivent pas** : l'envoi est « au mieux ». La base reste la référence, les messages se lisent dans l'admin.
-- **PHP introuvable** : installer PHP 8.2 puis rouvrir le terminal.
